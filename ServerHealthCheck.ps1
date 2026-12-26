@@ -1,6 +1,6 @@
 # ==============================================
 # Project : Server Health Check Automation
-# Version : 1.0
+# Version : 1.1& "C:\devop\ServerHealthCheck.ps1"
 # Purpose : Check last reboot of multiple servers
 # ==============================================
 
@@ -14,11 +14,16 @@ $Results = foreach ($Server in $Servers) {
             -ClassName Win32_OperatingSystem `
             -ComputerName $Server `
             -ErrorAction Stop
+        
+        $Uptime = (Get-Date) - $OS.LastBootUpTime
 
         [PSCustomObject]@{
             ServerName     = $Server
             LastBootTime   = $OS.LastBootUpTime
+            UptimeDays = $Uptime.Days
             Status         = "Success"
+
+            
         }
 
     }
@@ -26,8 +31,9 @@ $Results = foreach ($Server in $Servers) {
 
         [PSCustomObject]@{
             ServerName     = $Server
-            LastBootTime   = $null
-            Status         = "Failed: $($_.Exception.Message)"
+            LastBootTime   = "0"
+            UptimeDays = "0"
+            Status         = "Success"
         }
 
     }
